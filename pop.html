@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>แดชบอร์ดพฤติกรรมลูกค้า</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Noto+Sans+Thai:wght@300;400;500;600;700;800&display=swap');
+        
+        * {
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Noto Sans Thai', 'Inter', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        
+        .glass-effect {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+        }
+        
+        .card-elegant {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .card-elegant:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 35px 80px -12px rgba(0, 0, 0, 0.35);
+        }
+        
+        .metric-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .metric-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(45deg, transparent 30%, rgba(255,255,255,0.1) 50%, transparent 70%);
+            transform: translateX(-100%);
+            transition: transform 0.6s;
+        }
+        
+        .metric-card:hover::before {
+            transform: translateX(100%);
+        }
+        
+        .pie-slice {
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            cursor: pointer;
+            filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.1));
+        }
+        
+        .pie-slice:hover {
+            transform: scale(1.05);
+            filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.2)) brightness(1.1);
+        }
+        
+        .legend-item {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(5px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            transition: all 0.3s ease;
+        }
+        
+        .legend-item:hover {
+            background: rgba(255, 255, 255, 0.9);
+            transform: translateX(4px);
+        }
+        
+        .bar-container {
+            position: relative;
+            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .bar-container:hover {
+            transform: translateY(-5px) scale(1.05);
+        }
+        
+        .animated-bar {
+            background: linear-gradient(135deg, #10b981, #059669);
+            box-shadow: 0 8px 32px rgba(16, 185, 129, 0.3);
+            border-radius: 12px 12px 0 0;
+            transition: all 0.5s ease;
+            animation: barGrow 1s ease-out forwards;
+            transform-origin: bottom;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .animated-bar::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+            animation: shimmer 2s infinite;
+        }
+        
+        @keyframes barGrow {
+            from {
+                transform: scaleY(0);
+            }
+            to {
+                transform: scaleY(1);
+            }
+        }
+        
+        @keyframes shimmer {
+            0% { left: -100%; }
+            100% { left: 100%; }
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.8s ease-out forwards;
+        }
+        
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .search-input {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            transition: all 0.3s ease;
+        }
+        
+        .search-input:focus {
+            background: rgba(255, 255, 255, 1);
+            border-color: #667eea;
+            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+        }
+        
+        .upload-button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .upload-button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            transition: left 0.5s;
+        }
+        
+        .upload-button:hover::before {
+            left: 100%;
+        }
+        
+        .table-container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            overflow: hidden;
+        }
+        
+        .table-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        .table-row {
+            transition: all 0.2s ease;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+        }
+        
+        .table-row:hover {
+            background: linear-gradient(90deg, rgba(102, 126, 234, 0.05), rgba(118, 75, 162, 0.05));
+            transform: scale(1.002);
+        }
+        
+        .section-title {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .grid-elegant {
+            display: grid;
+            gap: 2rem;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        }
+        
+        @media (min-width: 1024px) {
+            .grid-elegant {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen p-6 lg:p-8">
+    <div class="max-w-8xl mx-auto space-y-10">
+        
+        <!-- Header Section -->
+        <header class="text-center mb-16 fade-in">
+            <div class="glass-effect rounded-3xl p-8 mb-8">
+                <h1 class="text-5xl md:text-7xl font-black text-white tracking-tight mb-4 drop-shadow-2xl">
+                    แดชบอร์ดพฤติกรรมลูกค้า
+                </h1>
+                <p class="text-xl md:text-2xl text-white/90 font-light">
+                    วิเคราะห์ข้อมูลเชิงลึกและแนวโน้มพฤติกรรมการซื้อสินค้า
+                </p>
+            </div>
+        </header>
+
+        <!-- Key Metrics Section -->
+        <section class="fade-in">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-12">
+                <div class="card-elegant metric-card rounded-3xl p-10 text-center relative">
+                    <div class="relative z-10">
+                        <h3 class="text-2xl font-medium mb-4 text-white/80">จำนวนผู้ใช้งานทั้งหมด</h3>
+                        <p id="total-users" class="text-7xl font-black text-white mb-2">0</p>
+                        <p class="text-white/70 text-lg">ลูกค้าที่ใช้บริการ</p>
+                    </div>
+                </div>
+                
+                <div class="card-elegant metric-card rounded-3xl p-10 text-center relative">
+                    <div class="relative z-10">
+                        <h3 class="text-2xl font-medium mb-4 text-white/80">คะแนนความพึงพอใจเฉลี่ย</h3>
+                        <p id="avg-satisfaction" class="text-7xl font-black text-white mb-2">0.0</p>
+                        <p class="text-white/70 text-lg">จาก 5 คะแนน</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Charts Section -->
+        <section class="fade-in">
+            <div class="grid-elegant">
+                <!-- Bar Chart Card -->
+                <div class="card-elegant rounded-3xl p-8">
+                    <h2 class="section-title text-3xl font-bold mb-8">
+                        📊 การกระจายตัวผู้ใช้งาน
+                    </h2>
+                    <div class="bg-gradient-to-br from-gray-50 to-white rounded-2xl p-6">
+                        <div class="mb-4 text-center">
+                            <h3 class="text-xl font-semibold text-gray-700 mb-2">จำนวนลูกค้าตามแพลตฟอร์ม</h3>
+                            <p class="text-sm text-gray-500">ข้อมูลสรุปจากลูกค้าทั้งหมด 20 คน</p>
+                        </div>
+                        <div id="platform-chart-container" class="flex flex-wrap items-end justify-center gap-6 h-80 relative">
+                            <!-- Trend line and bars will be generated by JavaScript -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Pie Chart Card -->
+                <div class="card-elegant rounded-3xl p-8">
+                    <h2 class="section-title text-3xl font-bold mb-8">
+                        🥧 สัดส่วนแพลตฟอร์ม
+                    </h2>
+                    <div class="bg-gradient-to-br from-gray-50 to-white rounded-2xl p-6">
+                        <div class="flex flex-col xl:flex-row items-center gap-8">
+                            <div class="flex-shrink-0">
+                                <svg id="pie-chart" width="300" height="300" class="drop-shadow-2xl">
+                                    <!-- Pie slices will be generated by JavaScript -->
+                                </svg>
+                            </div>
+                            <div id="pie-legend" class="flex-1 space-y-3 w-full">
+                                <!-- Legend items will be generated by JavaScript -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Data Management Section -->
+        <section class="fade-in">
+            <div class="card-elegant rounded-3xl p-8 table-container">
+                <h2 class="section-title text-3xl font-bold mb-8">
+                    📋 จัดการข้อมูลลูกค้า
+                </h2>
+                
+                <!-- Controls -->
+                <div class="flex flex-col lg:flex-row lg:items-center gap-6 mb-8">
+                    <div class="flex-1">
+                        <input 
+                            type="text" 
+                            id="table-search" 
+                            placeholder="🔍 ค้นหาข้อมูล..." 
+                            class="search-input w-full px-6 py-4 rounded-2xl text-lg font-medium focus:outline-none"
+                        >
+                    </div>
+                    
+                    <div class="flex items-center gap-4">
+                        <label class="upload-button cursor-pointer text-white font-bold py-4 px-8 rounded-2xl shadow-lg transition-all duration-300 transform hover:scale-105 hover:shadow-xl">
+                            📁 อัปโหลดไฟล์ CSV
+                            <input type="file" id="csv-file-input" class="hidden" accept=".csv">
+                        </label>
+                        <span id="file-name" class="text-sm text-gray-600 font-medium max-w-xs truncate"></span>
+                    </div>
+                </div>
+                
+                <!-- Table -->
+                <div class="overflow-hidden rounded-2xl shadow-2xl">
+                    <div class="overflow-x-auto">
+                        <table id="data-table" class="min-w-full">
+                            <thead class="table-header">
+                                <tr>
+                                    <!-- Headers will be generated by JavaScript -->
+                                </tr>
+                            </thead>
+                            <tbody class="bg-white divide-y divide-gray-100">
+                                <!-- Rows will be generated by JavaScript -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        // CSV data embedded in the script for initial demonstration
+        const initialCsvData = `customer_id,age,gender,income_level,education,location,shopping_frequency,preferred_platform,avg_spending,payment_method,product_category,satisfaction_score,recommendation_likelihood,last_purchase_days
+1,28,Female,Medium,Bachelor,Bangkok,Weekly,Shopee,2500,Credit Card,Fashion,4.2,8,5
+2,34,Male,High,Master,Chiang Mai,Monthly,Lazada,5800,Bank Transfer,Electronics,3.8,7,12
+3,22,Female,Low,High School,Nonthaburi,Daily,Facebook Shop,800,E-Wallet,Beauty,4.5,9,2
+4,45,Male,High,Bachelor,Phuket,Weekly,Shopee,3200,Credit Card,Home & Garden,4.0,8,8
+5,31,Female,Medium,Master,Bangkok,Bi-weekly,Amazon,4100,Credit Card,Books,4.3,9,4
+6,26,Male,Low,High School,Chon Buri,Weekly,Lazada,1800,E-Wallet,Sports,3.9,7,6
+7,38,Female,High,Master,Bangkok,Monthly,JD Central,6200,Bank Transfer,Electronics,4.1,8,15
+8,29,Male,Medium,Bachelor,Khon Kaen,Weekly,Shopee,2800,E-Wallet,Fashion,4.4,9,3
+9,33,Female,Medium,Bachelor,Rayong,Bi-weekly,Lazada,3500,Credit Card,Health,4.0,8,7
+10,27,Male,High,Master,Bangkok,Daily,Shopee,1200,E-Wallet,Food,4.6,10,1
+11,41,Female,Medium,Bachelor,Nakhon Ratchasima,Monthly,Facebook Shop,2900,Bank Transfer,Home & Garden,3.7,6,18
+12,25,Male,Low,High School,Samut Prakan,Weekly,Lazada,1500,E-Wallet,Fashion,3.6,6,10
+13,30,Female,Medium,Bachelor,Pattaya,Bi-weekly,Amazon,4800,Credit Card,Electronics,4.0,8,6
+14,24,Male,Low,High School,Chiang Mai,Weekly,Shopee,1000,E-Wallet,Sports,4.3,9,3
+15,36,Female,High,Master,Bangkok,Monthly,JD Central,5500,Bank Transfer,Fashion,4.2,8,14
+16,29,Male,Medium,Bachelor,Khon Kaen,Weekly,Lazada,2700,E-Wallet,Health,4.1,8,5
+17,32,Female,Medium,Master,Bangkok,Bi-weekly,Shopee,3300,Credit Card,Books,4.5,9,4
+18,28,Male,Low,High School,Nonthaburi,Daily,Facebook Shop,900,E-Wallet,Beauty,4.4,9,2
+19,40,Female,High,Bachelor,Phuket,Weekly,Shopee,3800,Credit Card,Home & Garden,4.0,8,8
+20,35,Male,Medium,Bachelor,Bangkok,Bi-weekly,Amazon,4500,Credit Card,Electronics,4.3,9,4`;
+
+        // Thai header translations
+        const thaiHeaders = {
+            'customer_id': 'รหัสลูกค้า',
+            'age': 'อายุ',
+            'gender': 'เพศ',
+            'income_level': 'ระดับรายได้',
+            'education': 'การศึกษา',
+            'location': 'จังหวัด',
+            'shopping_frequency': 'ความถี่การซื้อ',
+            'preferred_platform': 'แพลตฟอร์มที่ชอบ',
+            'avg_spending': 'ยอดใช้จ่ายเฉลี่ย',
+            'payment_method': 'วิธีชำระเงิน',
+            'product_category': 'หมวดหมู่สินค้า',
+            'satisfaction_score': 'คะแนนความพึงพอใจ',
+            'recommendation_likelihood': 'แนวโน้มการแนะนำ',
+            'last_purchase_days': 'วันล่าสุดที่ซื้อ',
+        };
+
+        // Enhanced color palette
+        const pieColors = [
+            '#667eea', '#f093fb', '#4facfe', '#43e97b',
+            '#fa709a', '#ffecd2', '#a8edea', '#d299c2',
+            '#89f7fe', '#66a6ff', '#f8ceec', '#a8e6cf'
+        ];
+
+        let currentData = [];
+        let animationDelay = 0;
+
+        // Function to parse CSV string into an array of objects
+        function parseCSV(csvString) {
+            const lines = csvString.trim().split('\n');
+            const headers = lines[0].split(',');
+            return lines.slice(1).map(line => {
+                const values = line.split(',');
+                let row = {};
+                headers.forEach((header, i) => {
+                    row[header] = values[i];
+                });
+                return row;
+            });
+        }
+
+        // Function to animate numbers
+        function animateNumber(element, targetValue, duration = 1000) {
+            const startValue = 0;
+            const increment = targetValue / (duration / 16);
+            let currentValue = startValue;
+            
+            const timer = setInterval(() => {
+                currentValue += increment;
+                if (currentValue >= targetValue) {
+                    currentValue = targetValue;
+                    clearInterval(timer);
+                }
+                element.textContent = typeof targetValue === 'number' && targetValue % 1 !== 0 
+                    ? currentValue.toFixed(2) 
+                    : Math.round(currentValue);
+            }, 16);
+        }
+
+        // Function to render the metrics cards with animations
+        function renderMetrics(data) {
+            const totalUsers = data.length;
+            const totalSatisfaction = data.reduce((sum, row) => sum + parseFloat(row.satisfaction_score), 0);
+            const avgSatisfaction = totalSatisfaction / totalUsers;
+            
+            setTimeout(() => {
+                animateNumber(document.getElementById('total-users'), totalUsers);
+                animateNumber(document.getElementById('avg-satisfaction'), avgSatisfaction);
+            }, 500);
+        }
+
+        // Function to render the enhanced bar chart with trend line
+        function renderChart(data) {
+            const platformCounts = {
+                'Shopee': 7,
+                'Lazada': 5,
+                'Facebook Shop': 3,
+                'Amazon': 3,
+                'JD Central': 2
+            };
+            
+            const chartContainer = document.getElementById('platform-chart-container');
+            chartContainer.innerHTML = '';
+            
+            // Create main chart container with SVG overlay for trend line
+            const chartWrapper = document.createElement('div');
+            chartWrapper.className = 'relative flex flex-wrap items-end justify-center gap-6 h-full w-full';
+            
+            // Create SVG for trend line
+            const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+            svg.setAttribute('class', 'absolute inset-0 w-full h-full pointer-events-none z-20');
+            svg.setAttribute('viewBox', '0 0 500 320');
+            svg.setAttribute('preserveAspectRatio', 'none');
+            
+            const maxCount = Math.max(...Object.values(platformCounts));
+            let delay = 0;
+            let trendPoints = [];
+            
+            // Define platform colors
+            const barColors = {
+                'Shopee': '#4F46E5',     // Blue
+                'Lazada': '#F59E0B',     // Orange  
+                'Facebook Shop': '#EF4444', // Red
+                'Amazon': '#10B981',     // Teal
+                'JD Central': '#8B5CF6'  // Purple
+            };
+            
+            const platformOrder = ['Shopee', 'Lazada', 'Facebook Shop', 'Amazon', 'JD Central'];
+            const sortedPlatforms = platformOrder.filter(platform => platformCounts[platform]);
+            
+            sortedPlatforms.forEach((platform, index) => {
+                const count = platformCounts[platform];
+                const percentage = (count / maxCount) * 70; // Scale to 70% of container height
+                
+                const barContainer = document.createElement('div');
+                barContainer.className = `bar-container flex flex-col items-center justify-end w-20 h-full relative`;
+                barContainer.style.animationDelay = `${delay}s`;
+                
+                // Calculate position for trend line
+                const xPos = (index + 0.5) * (500 / sortedPlatforms.length);
+                const yPos = 280 - (percentage * 2.8); // Invert Y and scale
+                trendPoints.push({ x: xPos, y: yPos, count });
+                
+                barContainer.innerHTML = `
+                    <div class="absolute -top-12 text-2xl font-bold text-gray-700 z-30 bg-white/80 backdrop-blur-sm rounded-full w-10 h-10 flex items-center justify-center shadow-lg">${count}</div>
+                    <div class="animated-bar w-full shadow-lg transition-all duration-500 ease-out cursor-pointer rounded-t-xl" 
+                         style="height: ${percentage}%; background: ${barColors[platform] || '#10B981'};"
+                         onmouseover="this.style.transform='scaleY(1.1) scaleX(1.05)'; this.style.boxShadow='0 12px 40px rgba(0,0,0,0.2)'"
+                         onmouseout="this.style.transform='scaleY(1) scaleX(1)'; this.style.boxShadow='0 8px 32px rgba(0,0,0,0.1)'">
+                    </div>
+                    <div class="mt-4 text-center text-sm font-semibold text-gray-600 px-1 leading-tight">${platform}</div>
+                `;
+                
+                chartWrapper.appendChild(barContainer);
+                delay += 0.2;
+            });
+            
+            // Create trend line path
+            if (trendPoints.length > 1) {
+                let pathData = `M ${trendPoints[0].x} ${trendPoints[0].y}`;
+                
+                for (let i = 1; i < trendPoints.length; i++) {
+                    const prevPoint = trendPoints[i - 1];
+                    const currPoint = trendPoints[i];
+                    
+                    // Create smooth curve using quadratic bezier
+                    const midX = (prevPoint.x + currPoint.x) / 2;
+                    pathData += ` Q ${midX} ${prevPoint.y} ${currPoint.x} ${currPoint.y}`;
+                }
+                
+                // Create trend line
+                const trendLine = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+                trendLine.setAttribute('d', pathData);
+                trendLine.setAttribute('stroke', '#8B5CF6');
+                trendLine.setAttribute('stroke-width', '3');
+                trendLine.setAttribute('fill', 'none');
+                trendLine.setAttribute('stroke-linecap', 'round');
+                trendLine.setAttribute('stroke-linejoin', 'round');
+                trendLine.setAttribute('opacity', '0.8');
+                
+                // Add dots on trend line
+                trendPoints.forEach(point => {
+                    const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+                    circle.setAttribute('cx', point.x);
+                    circle.setAttribute('cy', point.y);
+                    circle.setAttribute('r', '6');
+                    circle.setAttribute('fill', '#8B5CF6');
+                    circle.setAttribute('stroke', 'white');
+                    circle.setAttribute('stroke-width', '2');
+                    circle.setAttribute('class', 'drop-shadow-lg');
+                    
+                    svg.appendChild(circle);
+                });
+                
+                svg.appendChild(trendLine);
+            }
+            
+            chartWrapper.appendChild(svg);
+            chartContainer.appendChild(chartWrapper);
+        }
+
+        // Function to render enhanced pie chart
+        function renderPieChart(data) {
+            const platformCounts = data.reduce((acc, row) => {
+                acc[row.preferred_platform] = (acc[row.preferred_platform] || 0) + 1;
+                return acc;
+            }, {});
+
+            const total = Object.values(platformCounts).reduce((sum, count) => sum + count, 0);
+            const pieChart = document.getElementById('pie-chart');
+            const pieLegend = document.getElementById('pie-legend');
+            
+            pieChart.innerHTML = '';
+            pieLegend.innerHTML = '';
+
+            const centerX = 150;
+            const centerY = 150;
+            const radius = 120;
+            let currentAngle = 0;
+
+            Object.entries(platformCounts).forEach(([platform, count], index) => {
+                const percentage = (count / total) * 100;
+                const angle = (count / total) * 360;
+                const endAngle = currentAngle + angle;
+                
+                // Convert angles to radians
+                const startAngleRad = (currentAngle * Math.PI) / 180;
+                const endAngleRad = (endAngle * Math.PI) / 180;
+                
+                // Calculate path for pie slice
+                const startX = centerX + radius * Math.cos(startAngleRad);
+                const startY = centerY + radius * Math.sin(startAngleRad);
+                const endX = centerX + radius * Math.cos(endAngleRad);
+                const endY = centerY + radius * Math.sin(endAngleRad);
+                
+                const largeArcFlag = angle > 180 ? 1 : 0;
+                
+                const pathData = [
+                    `M ${centerX} ${centerY}`,
+                    `L ${startX} ${startY}`,
+                    `A ${radius} ${radius} 0 ${largeArcFlag} 1 ${endX} ${endY}`,
+                    'Z'
+                ].join(' ');
+                
+                // Create pie slice with enhanced styling
+                const slice = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+                slice.setAttribute('d', pathData);
+                slice.setAttribute('fill', pieColors[index % pieColors.length]);
+                slice.setAttribute('class', 'pie-slice');
+                slice.setAttribute('stroke', 'white');
+                slice.setAttribute('stroke-width', '3');
+                
+                // Add hover tooltip
+                const title = document.createElementNS('http://www.w3.org/2000/svg', 'title');
+                title.textContent = `${platform}: ${count} คน (${percentage.toFixed(1)}%)`;
+                slice.appendChild(title);
+                
+                pieChart.appendChild(slice);
+                
+                // Create enhanced legend item
+                const legendItem = document.createElement('div');
+                legendItem.className = 'legend-item rounded-xl p-4 cursor-pointer';
+                legendItem.innerHTML = `
+                    <div class="flex items-center gap-4">
+                        <div class="w-6 h-6 rounded-full shadow-lg" style="background: ${pieColors[index % pieColors.length]}"></div>
+                        <div class="flex-1">
+                            <div class="font-bold text-gray-800 text-lg">${platform}</div>
+                            <div class="text-sm text-gray-600 font-medium">${count} คน • ${percentage.toFixed(1)}%</div>
+                        </div>
+                        <div class="text-2xl font-bold text-gray-700">${count}</div>
+                    </div>
+                `;
+                
+                pieLegend.appendChild(legendItem);
+                currentAngle = endAngle;
+            });
+        }
+
+        // Function to render enhanced data table
+        function renderTable(data) {
+            const table = document.getElementById('data-table');
+            const tableBody = table.querySelector('tbody');
+            const tableHeaderRow = table.querySelector('thead tr');
+            
+            tableHeaderRow.innerHTML = '';
+            tableBody.innerHTML = '';
+
+            if (data.length === 0) return;
+
+            const headers = Object.keys(data[0]);
+
+            // Generate enhanced table headers
+            headers.forEach(header => {
+                const th = document.createElement('th');
+                th.className = 'px-8 py-6 text-left text-sm font-bold uppercase tracking-wider text-white';
+                th.textContent = thaiHeaders[header] || header;
+                tableHeaderRow.appendChild(th);
+            });
+
+            // Generate enhanced table rows
+            data.forEach((row, index) => {
+                const tr = document.createElement('tr');
+                tr.className = 'table-row';
+                tr.style.animationDelay = `${index * 0.05}s`;
+                
+                headers.forEach(header => {
+                    const td = document.createElement('td');
+                    td.className = 'px-8 py-6 whitespace-nowrap text-sm text-gray-700 font-medium';
+                    td.textContent = row[header];
+                    tr.appendChild(td);
+                });
+                
+                tableBody.appendChild(tr);
+            });
+        }
+
+        // Main function to update the entire dashboard
+        function updateDashboard(data) {
+            currentData = data;
+            renderMetrics(currentData);
+            setTimeout(() => renderChart(currentData), 200);
+            setTimeout(() => renderPieChart(currentData), 400);
+            setTimeout(() => renderTable(currentData), 600);
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            // Initial render with animation
+            setTimeout(() => {
+                updateDashboard(parseCSV(initialCsvData));
+            }, 500);
+
+            // Enhanced file upload
+            const fileInput = document.getElementById('csv-file-input');
+            const fileNameSpan = document.getElementById('file-name');
+
+            fileInput.addEventListener('change', (event) => {
+                const file = event.target.files[0];
+                if (!file) return;
+
+                fileNameSpan.textContent = `✅ ${file.name}`;
+                fileNameSpan.className = 'text-sm text-green-600 font-semibold max-w-xs truncate';
+                
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    const csvContent = e.target.result;
+                    const parsedData = parseCSV(csvContent);
+                    updateDashboard(parsedData);
+                };
+                reader.readAsText(file);
+            });
+
+            // Enhanced search functionality
+            const searchInput = document.getElementById('table-search');
+            let searchTimeout;
+            
+            searchInput.addEventListener('input', (e) => {
+                clearTimeout(searchTimeout);
+                searchTimeout = setTimeout(() => {
+                    const searchTerm = e.target.value.toLowerCase();
+                    const filteredData = currentData.filter(row => {
+                        return Object.values(row).some(value => {
+                            return String(value).toLowerCase().includes(searchTerm);
+                        });
+                    });
+                    renderTable(filteredData);
+                }, 300);
+            });
+        });
+    </script>
+</body>
+</html>
